@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוח החיבורים – כנס בונות כלכלה 2027 | בוחרת בעצמי</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Heebo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS for Excel/CSV Import -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --color-red-bright: #ef233c;
+            --color-red-hover: #d91c32;
+            --color-pink-frame: #f6b6da;
+            --color-pink-soft: #fdf2f8;
+            --color-pink-deep: #db2777;
+            --color-bg: #FFFFFF;
+            --color-surface: #FAFAFA;
+            --color-border: #E5E7EB;
+            --color-text-main: #111827;
+            --color-text-body: #374151;
+            --color-text-muted: #6B7280;
+        }
+
+        * {
+            border-radius: 0px !important;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text-body);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .btn-primary {
+            background-color: var(--color-red-bright);
+            color: #FFFFFF;
+            font-weight: 600;
+            border: 1px solid var(--color-red-bright);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background-color: var(--color-red-hover);
+            border-color: var(--color-red-hover);
+        }
+
+        .btn-secondary {
+            background-color: #FFFFFF;
+            color: var(--color-text-main);
+            font-weight: 600;
+            border: 1px solid var(--color-text-main);
+            transition: background-color 0.15s ease, color 0.15s ease;
+            cursor: pointer;
+        }
+        .btn-secondary:hover {
+            background-color: var(--color-text-main);
+            color: #FFFFFF;
+        }
+
+        .btn-ghost {
+            background-color: #FFFFFF;
+            color: var(--color-text-body);
+            font-weight: 500;
+            border: 1px solid var(--color-border);
+            transition: border-color 0.15s ease, color 0.15s ease;
+            cursor: pointer;
+        }
+        .btn-ghost:hover {
+            border-color: var(--color-text-main);
+            color: var(--color-text-main);
+        }
+
+        .bonot-input {
+            background-color: #FFFFFF;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-main);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .bonot-input:focus {
+            border-color: var(--color-red-bright);
+        }
+
+        .tag-pink {
+            background-color: var(--color-pink-soft);
+            color: var(--color-pink-deep);
+            border: 1px solid var(--color-pink-frame);
+            font-weight: 600;
+        }
+
+        .tag-neutral {
+            background-color: var(--color-surface);
+            color: var(--color-text-body);
+            border: 1px solid var(--color-border);
+            font-weight: 500;
+        }
+
+        .nav-tab {
+            color: var(--color-text-muted);
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .nav-tab:hover {
+            color: var(--color-text-main);
+        }
+        .nav-tab.active {
+            color: var(--color-text-main);
+            font-weight: 700;
+            border-bottom-color: var(--color-red-bright);
+        }
+
+        .pink-frame {
+            box-shadow: -8px 8px 0px 0px var(--color-pink-frame);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FFFFFF] text-[#374151]">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 left-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ==========================================
+         STICKY HEADER
+    =========================================== -->
+    <header class="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#E5E7EB]">
+        <div class="max-w-[1200px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 h-16 sm:h-[72px]">
+            <!-- Brand (Right) - Community Logo -->
+            <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="switchMainTab('board')">
+                <div id="header-logo-container" class="w-10 h-10 bg-[#fdf2f8] border border-[#f6b6da] flex items-center justify-center shrink-0 overflow-hidden">
+                    <svg id="default-logo-svg" viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="לוגו בונות כלכלה">
+                        <path d="M18 46C18 35 23 26 32 22C34 15 38 11 43 10C41 15 41 19 42 22C46 25 47 30 47 35C47 37 46 39 44 40C44 43 43 45 41 46" fill="#ef233c"/>
+                        <path d="M35 20C38 20 40 22 40 25C40 28 38 30 35 30" fill="#fdf2f8"/>
+                        <path d="M12 52C12 41 21 32 32 32C43 32 52 41 52 52H12Z" fill="#ef233c" fill-opacity="0.12" stroke="#ef233c" stroke-width="2.5"/>
+                        <path d="M32 32V52M21 43H43" stroke="#ef233c" stroke-width="2"/>
+                        <path d="M29 18L32 10L35 18H29Z" fill="#ef233c"/>
+                    </svg>
+                    <img id="custom-logo-img" src="" alt="לוגו בונות כלכלה" class="hidden w-full h-full object-contain bg-[#FFFFFF]">
+                </div>
+                <div class="min-w-0">
+                    <div class="font-extrabold text-base sm:text-lg text-[#111827] leading-tight truncate">
+                        בונות כלכלה
+                    </div>
+                    <div class="text-xs font-medium text-[#6B7280] leading-tight truncate">
+                        בוחרת בעצמי • 7.1.2027
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs + Conference Photos Button (Desktop) -->
+            <nav class="hidden md:flex items-center gap-6 lg:gap-8 h-full" aria-label="ניווט ראשי">
+                <button id="nav-tab-board-desk" type="button" onclick="switchMainTab('board')" class="nav-tab active h-full flex items-center gap-2 text-[15px]">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>החיבורים שלך</span>
+                </button>
+                <button id="nav-tab-workshops-desk" type="button" onclick="switchMainTab('workshops')" class="nav-tab h-full flex items-center gap-2 text-[15px]">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>סדנאות ותוכן מהכנס</span>
+                </button>
+                <button type="button" onclick="openConferencePhotos()" class="nav-tab h-full flex items-center gap-2 text-[15px]">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span>צילומים מהכנס</span>
+                </button>
+            </nav>
+
+            <!-- Logged-in user tag (Left) -->
+            <div id="header-user-area" class="flex items-center gap-2 shrink-0">
+                <div id="header-logged-in-box" class="hidden items-center gap-2">
+                    <span id="header-user-badge" class="tag-pink px-3 py-1.5 text-xs max-w-[140px] sm:max-w-[200px] truncate"></span>
+                    <button id="logout-btn" type="button" onclick="handleLogout()" class="btn-ghost px-3 py-1.5 text-xs flex items-center gap-1">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>יציאה</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs + Photos (Mobile) -->
+        <nav class="md:hidden border-t border-[#E5E7EB] bg-[#FFFFFF] flex" aria-label="ניווט ראשי מובייל">
+            <button id="nav-tab-board-mob" type="button" onclick="switchMainTab('board')" class="flex-1 py-3 px-2 text-xs font-bold text-[#111827] border-b-2 border-[#ef233c] flex items-center justify-center gap-1">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                <span>החיבורים שלך</span>
+            </button>
+            <button id="nav-tab-workshops-mob" type="button" onclick="switchMainTab('workshops')" class="flex-1 py-3 px-2 text-xs font-medium text-[#6B7280] border-b-2 border-transparent flex items-center justify-center gap-1">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                <span>סדנאות</span>
+            </button>
+            <button type="button" onclick="openConferencePhotos()" class="flex-1 py-3 px-2 text-xs font-medium text-[#6B7280] border-b-2 border-transparent flex items-center justify-center gap-1">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span>צילומים מהכנס</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ==========================================
+         MAIN CONTENT
+    =========================================== -->
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- ==========================================
+             VIEW 1: BOARD (Login + Matches + Directory)
+        =========================================== -->
+        <section id="view-board" class="space-y-10 fade-in">
+
+            <!-- Login Hero -->
+            <div id="login-card-section" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-10">
+                <div class="lg:col-span-7 space-y-5">
+                    <span class="tag-pink inline-block px-3 py-1 text-xs">
+                        קהילת בונות כלכלה • בונות אלטרנטיבה
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold text-[#111827] leading-[1.15] tracking-tight">
+                        החיבורים שלך מהכנס מחכים לך כאן
+                    </h1>
+                    <p class="text-base sm:text-lg text-[#374151] leading-relaxed max-w-[56ch]">
+                        היכנסי עם האימייל והטלפון שנרשמת איתם כדי לגלות מי הכי מתאימה להתחבר אלייך – לפי מה שאת מחפשת, תחום העיסוק והמיקוד שלך השנה.
+                    </p>
+                    <div class="flex flex-wrap gap-4 text-xs sm:text-sm text-[#6B7280] pt-1">
+                        <span class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4 text-[#ef233c]"></i> 7 בינואר 2027</span>
+                        <span>•</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-[#ef233c]"></i> מרכז רבין, תל אביב</span>
+                        <span>•</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-[#ef233c]"></i> בוחרת בעצמי</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4 pink-frame">
+                    <h2 class="text-lg font-bold text-[#111827]">כניסת משתתפת</h2>
+                    <form id="login-form" class="space-y-3" onsubmit="handleLogin(event)">
+                        <div>
+                            <label for="login-email" class="block text-xs font-semibold text-[#374151] mb-1">אימייל</label>
+                            <input type="email" id="login-email" placeholder="your@email.com" dir="ltr" required
+                                class="bonot-input w-full px-3.5 py-2.5 text-sm text-right">
+                        </div>
+                        <div>
+                            <label for="login-phone" class="block text-xs font-semibold text-[#374151] mb-1">טלפון</label>
+                            <input type="tel" id="login-phone" placeholder="050-0000000" dir="ltr" required
+                                class="bonot-input w-full px-3.5 py-2.5 text-sm text-right">
+                        </div>
+                        <button type="submit" class="btn-primary w-full py-3 text-sm mt-1">
+                            כניסה וגילוי ההתאמות שלי
+                        </button>
+                    </form>
+                    <div class="border-t border-[#E5E7EB] pt-3 flex flex-col sm:flex-row gap-2">
+                        <button type="button" onclick="handleDemoLogin()" class="btn-secondary flex-1 py-2 text-xs">
+                            כניסה מהירה לדמו
+                        </button>
+                        <button type="button" onclick="handleBrowseAll()" class="btn-ghost flex-1 py-2 text-xs">
+                            שוטטות בלוח המלא
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Authenticated / Directory Area -->
+            <div id="directory-section" class="hidden space-y-12">
+
+                <!-- Personal Hot Matches -->
+                <div id="matches-section" class="hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#E5E7EB] pb-4">
+                        <div>
+                            <span class="text-xs font-semibold text-[#db2777]">מותאם אישית עבורך</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-0.5">
+                                החיבורים החמים שלך
+                            </h2>
+                        </div>
+                        <p class="text-sm text-[#6B7280]">
+                            נשים ששתיכן מחפשות מטרות דומות או שהייתן באותו מושב
+                        </p>
+                    </div>
+                    <div id="matches-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+
+                <!-- Full Directory Controls -->
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E5E7EB] pb-4">
+                        <div>
+                            <span class="text-xs font-semibold text-[#db2777]">קהילת הכנס</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-0.5">
+                                כל המשתתפות בלוח
+                            </h2>
+                        </div>
+                        <span id="directory-count" class="tag-neutral px-3 py-1 text-xs">0 משתתפות</span>
+                    </div>
+
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <input type="text" id="filter-search" oninput="renderDirectory()" placeholder="חיפוש לפי שם, עסק או תיאור..."
+                            class="bonot-input w-full px-3.5 py-2.5 text-sm">
+                        <select id="filter-field" onchange="renderDirectory()" class="bonot-input w-full px-3.5 py-2.5 text-sm">
+                            <option value="">כל תחומי העיסוק</option>
+                        </select>
+                        <select id="filter-looking" onchange="renderDirectory()" class="bonot-input w-full px-3.5 py-2.5 text-sm">
+                            <option value="">מה היא מחפשת (הכל)</option>
+                            <option value="שיתופי פעולה">שיתופי פעולה</option>
+                            <option value="לקוחות חדשים">לקוחות חדשים</option>
+                            <option value="השראה וליווי">השראה וליווי</option>
+                            <option value="ספקיות">ספקיות</option>
+                            <option value="מנטורינג">מנטורינג</option>
+                        </select>
+                        <select id="filter-session" onchange="renderDirectory()" class="bonot-input w-full px-3.5 py-2.5 text-sm">
+                            <option value="">כל המושבים</option>
+                        </select>
+                    </div>
+
+                    <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                    <div id="directory-empty" class="hidden border border-[#E5E7EB] bg-[#FAFAFA] p-10 text-center space-y-3">
+                        <p class="text-base font-bold text-[#111827]">לא מצאנו התאמה לסינון שבחרת</p>
+                        <p class="text-sm text-[#6B7280]">נסי לנקות את מילות החיפוש או לבחור קטגוריה רחבה יותר.</p>
+                        <button type="button" onclick="clearFilters()" class="btn-secondary px-5 py-2 text-xs">
+                            ניקוי סינון
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 2: WORKSHOPS & SHOW
+        =========================================== -->
+        <section id="view-workshops" class="hidden space-y-12 fade-in">
+            <div class="border-b border-[#E5E7EB] pb-6 space-y-2">
+                <span class="text-xs font-semibold text-[#db2777]">תוכן מהכנס • בוחרת בעצמי</span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-[#111827]">
+                    סדנאות והמופע המרכזי
+                </h1>
+                <p class="text-base text-[#374151] max-w-[65ch]">
+                    כאן תוכלי למצוא את כל המידע, התמונות, חומרי ההמשך וקישורי הקשר של המופע המרכזי ושל 8 הסדנאות שהתקיימו בכנס.
+                </p>
+            </div>
+
+            <!-- Main Show Spotlight -->
+            <div id="show-spotlight-container"></div>
+
+            <!-- 8 Workshops Grid -->
+            <div class="space-y-6">
+                <h2 class="text-2xl font-bold text-[#111827]">הסדנאות</h2>
+                <div id="workshops-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 3: ADMIN PANEL
+        =========================================== -->
+        <section id="view-admin" class="hidden space-y-8 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5">
+                <div>
+                    <span class="text-xs font-semibold text-[#db2777]">מצב עורכת</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-0.5">
+                        ניהול לוח החיבורים והתכנים
+                    </h1>
+                </div>
+                <button type="button" onclick="switchMainTab('board')" class="btn-secondary px-4 py-2 text-xs flex items-center gap-1.5 self-start sm:self-auto">
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    <span>חזרה ללוח החיבורים</span>
+                </button>
+            </div>
+
+            <!-- Admin Sub-Tabs -->
+            <div class="flex gap-6 border-b border-[#E5E7EB] overflow-x-auto">
+                <button id="admin-subtab-participants" type="button" onclick="switchAdminSubTab('participants')" class="nav-tab active pb-3 text-sm">
+                    ניהול משתתפות
+                </button>
+                <button id="admin-subtab-workshops" type="button" onclick="switchAdminSubTab('workshops')" class="nav-tab pb-3 text-sm">
+                    ניהול סדנאות, המופע וקבצים
+                </button>
+                <button id="admin-subtab-settings" type="button" onclick="switchAdminSubTab('settings')" class="nav-tab pb-3 text-sm">
+                    לוגו וצילומים מהכנס
+                </button>
+            </div>
+
+            <!-- Admin Sub-Tab 1: Participants -->
+            <div id="admin-participants-panel" class="space-y-6">
+                <div class="bg-[#FAFAFA] border border-[#E5E7EB] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-[#111827]">ייבוא וייצוא קובץ משתתפות</h3>
+                        <p class="text-xs text-[#6B7280] mt-0.5">העלי קובץ Excel/CSV מהכנס לעדכון מיידי של כל המשתתפות (הקובץ נשמר מקומית בדפדפן).</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="btn-primary px-4 py-2.5 text-xs cursor-pointer inline-flex items-center gap-1.5">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>ייבוא Excel / CSV</span>
+                            <input type="file" id="admin-excel-upload" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
+                        </label>
+                        <button type="button" onclick="exportParticipantsCSV()" class="btn-secondary px-4 py-2.5 text-xs inline-flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>ייצוא CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Participant Form -->
+                <div class="border border-[#E5E7EB] bg-[#FFFFFF] p-5 space-y-4">
+                    <h3 class="text-base font-bold text-[#111827]">הוספת משתתפת חדשה</h3>
+                    <form id="admin-add-participant-form" onsubmit="handleAddParticipant(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <input type="text" id="new-p-name" placeholder="שם מלא *" required class="bonot-input px-3 py-2 text-sm">
+                        <input type="text" id="new-p-business" placeholder="שם העסק *" required class="bonot-input px-3 py-2 text-sm">
+                        <input type="text" id="new-p-field" placeholder="תחום עיסוק *" required class="bonot-input px-3 py-2 text-sm">
+                        <input type="email" id="new-p-email" placeholder="אימייל *" required dir="ltr" class="bonot-input px-3 py-2 text-sm text-right">
+                        <input type="tel" id="new-p-phone" placeholder="טלפון *" required dir="ltr" class="bonot-input px-3 py-2 text-sm text-right">
+                        <input type="text" id="new-p-looking" placeholder="מה היא מחפשת" class="bonot-input px-3 py-2 text-sm">
+                        <input type="text" id="new-p-focus" placeholder="מיקוד השנה" class="bonot-input px-3 py-2 text-sm sm:col-span-2">
+                        <button type="submit" class="btn-primary py-2 px-4 text-sm">הוספה ללוח</button>
+                    </form>
+                </div>
+
+                <!-- Participants Table -->
+                <div class="border border-[#E5E7EB] overflow-x-auto bg-[#FFFFFF]">
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-[#FAFAFA] border-b border-[#E5E7EB] text-xs font-bold text-[#111827]">
+                            <tr>
+                                <th class="p-3">שם</th>
+                                <th class="p-3">עסק</th>
+                                <th class="p-3">תחום</th>
+                                <th class="p-3">אימייל</th>
+                                <th class="p-3">סטטוס בלוח</th>
+                                <th class="p-3">פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-participants-tbody" class="divide-y divide-[#E5E7EB]"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Admin Sub-Tab 2: Workshops, Show & Files -->
+            <div id="admin-workshops-panel" class="hidden space-y-5">
+                <div class="bg-[#fdf2f8] border border-[#f6b6da] p-4 text-sm text-[#374151] leading-relaxed">
+                    <strong class="text-[#db2777]">העלאה מקומית:</strong> העלי תמונות למרצות ולמופע (מרינה ושירין), ערכי תיאור וקישורים, והוסיפי קבצי חומרים (PDF, מצגות, מסמכים). הכל נשמר מקומית ב-localStorage.
+                </div>
+                <div id="admin-workshops-list" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+            </div>
+
+            <!-- Admin Sub-Tab 3: Branding (Logo) & Conference Photos URL -->
+            <div id="admin-settings-panel" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4">
+                        <h3 class="text-base font-bold text-[#111827] flex items-center gap-2">
+                            <i data-lucide="image" class="w-4 h-4 text-[#ef233c]"></i>
+                            <span>לוגו הקהילה (בסרגל העליון)</span>
+                        </h3>
+                        <p class="text-xs text-[#6B7280] leading-relaxed">
+                            כרגע מוצג לוגו ה-SVG המובנה של בונות כלכלה. תוכלי להעלות כאן את קובץ הלוגו המקורי (PNG/JPG/SVG) והוא יוחלף מיידית בפינה הימנית למעלה.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <label class="btn-primary cursor-pointer px-4 py-2.5 text-xs inline-flex items-center gap-1.5">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>העלאת לוגו מותאם</span>
+                                <input type="file" id="admin-logo-upload" accept="image/*" class="hidden">
+                            </label>
+                            <button type="button" onclick="resetCustomLogo()" class="btn-ghost px-4 py-2.5 text-xs">
+                                חזרה ללוגו ברירת מחדל
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4">
+                        <h3 class="text-base font-bold text-[#111827] flex items-center gap-2">
+                            <i data-lucide="camera" class="w-4 h-4 text-[#ef233c]"></i>
+                            <span>קישור ל״צילומים מהכנס״</span>
+                        </h3>
+                        <p class="text-xs text-[#6B7280] leading-relaxed">
+                            הדביקי כאן את הקישור לגלריית התמונות (Google Photos / Drive / אתר הגלריה). אם השדה ריק, לחיצה על הכפתור תפתח חלונית מזמינה עם עדכון שהצילומים בדרך.
+                        </p>
+                        <div class="space-y-3">
+                            <input type="url" id="admin-photos-url-input" placeholder="https://photos.app.goo.gl/..." dir="ltr"
+                                class="bonot-input w-full px-3.5 py-2.5 text-sm text-right">
+                            <button type="button" onclick="saveConferencePhotosUrl()" class="btn-secondary w-full py-2.5 text-xs">
+                                שמירת קישור צילומים מהכנס
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         FOOTER (Signature + Admin Button)
+    =========================================== -->
+    <footer class="border-t border-[#E5E7EB] bg-[#FAFAFA] mt-16">
+        <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6B7280]">
+            <div>
+                הכלי פותח באהבה על ידי <strong class="text-[#111827]">עומרית אבנשטיין</strong> • קהילת בונות כלכלה 2027
+            </div>
+            <button type="button" onclick="openAdminPasswordModal()" class="btn-ghost px-3.5 py-2 text-xs flex items-center gap-1.5">
+                <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                <span>ניהול עורכת</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         MODAL: PARTICIPANT DETAILS
+    =========================================== -->
+    <div id="participant-modal" class="fixed inset-0 bg-[#111827]/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#FFFFFF] border border-[#E5E7EB] max-w-lg w-full max-h-[90vh] overflow-y-auto fade-in">
+            <div class="bg-[#FAFAFA] border-b border-[#E5E7EB] border-r-4 border-r-[#f6b6da] p-5 flex items-start justify-between gap-3">
+                <div>
+                    <span id="pm-field" class="tag-pink inline-block px-2.5 py-0.5 text-xs mb-2"></span>
+                    <h3 id="pm-name" class="text-xl font-extrabold text-[#111827]"></h3>
+                    <p id="pm-business" class="text-sm font-medium text-[#6B7280]"></p>
+                </div>
+                <button type="button" onclick="closeParticipantModal()" class="p-1.5 text-[#6B7280] hover:text-[#111827]" aria-label="סגירה">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <h4 class="text-xs font-bold text-[#6B7280] mb-1">במה אני עוסקת</h4>
+                    <p id="pm-desc" class="text-sm text-[#374151] leading-relaxed"></p>
+                </div>
+                <div class="bg-[#fdf2f8] border border-[#f6b6da] p-4 space-y-2">
+                    <div>
+                        <span class="text-xs font-bold text-[#db2777]">מה אני מחפשת:</span>
+                        <span id="pm-looking" class="text-sm text-[#111827] mr-1"></span>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-[#db2777]">המיקוד שלי השנה:</span>
+                        <span id="pm-focus" class="text-sm text-[#111827] mr-1"></span>
+                    </div>
+                </div>
+                <div id="pm-session-box" class="text-xs text-[#6B7280] flex items-center gap-1.5">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5 text-[#ef233c]"></i>
+                    <span>מושב:</span>
+                    <span id="pm-session" class="font-medium text-[#111827]"></span>
+                </div>
+                <div id="pm-links" class="flex flex-wrap gap-2"></div>
+                <div class="border-t border-[#E5E7EB] pt-4 flex flex-col sm:flex-row gap-2">
+                    <a id="pm-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 py-2.5 px-4 text-sm text-center flex items-center justify-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>שלחי וואטסאפ עם הודעה מוכנה</span>
+                    </a>
+                    <a id="pm-email-btn" href="#" class="btn-secondary py-2.5 px-4 text-sm text-center flex items-center justify-center gap-2">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>מייל</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: ADMIN PASSWORD
+    =========================================== -->
+    <div id="admin-pass-modal" class="fixed inset-0 bg-[#111827]/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#FFFFFF] border border-[#E5E7EB] max-w-sm w-full fade-in">
+            <div class="bg-[#FAFAFA] border-b border-[#E5E7EB] p-5 flex items-center justify-between">
+                <h3 class="text-base font-bold text-[#111827]">כניסה לניהול עורכת</h3>
+                <button type="button" onclick="closeAdminPasswordModal()" class="p-1 text-[#6B7280] hover:text-[#111827]" aria-label="סגירה">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="admin-pass-input" class="block text-xs font-semibold text-[#374151] mb-1">סיסמת עורכת</label>
+                    <input type="password" id="admin-pass-input" placeholder="הזיני סיסמה..." required class="bonot-input w-full px-3.5 py-2.5 text-sm">
+                </div>
+                <button type="submit" class="btn-primary w-full py-2.5 text-sm">כניסה</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: CONFERENCE PHOTOS
+    =========================================== -->
+    <div id="photos-modal" class="fixed inset-0 bg-[#111827]/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#FFFFFF] border border-[#E5E7EB] max-w-md w-full fade-in">
+            <div class="bg-[#FAFAFA] border-b border-[#E5E7EB] border-r-4 border-r-[#f6b6da] p-5 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-[#111827] flex items-center gap-2">
+                    <i data-lucide="camera" class="w-5 h-5 text-[#ef233c]"></i>
+                    <span>צילומים מהכנס</span>
+                </h3>
+                <button type="button" onclick="closePhotosModal()" class="p-1.5 text-[#6B7280] hover:text-[#111827]" aria-label="סגירה">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 text-center space-y-4">
+                <div class="w-16 h-16 bg-[#fdf2f8] border border-[#f6b6da] flex items-center justify-center mx-auto">
+                    <i data-lucide="sparkles" class="w-7 h-7 text-[#db2777]"></i>
+                </div>
+                <h4 class="text-xl font-extrabold text-[#111827]">הצילומים מהכנס בדרך!</h4>
+                <p class="text-sm text-[#374151] leading-relaxed">
+                    ברגע שהגלריה מכנס ״בוחרת בעצמי״ תעלה לאוויר, תוכלי למצוא כאן את הקישור הישיר לכל התמונות מהאירוע.
+                </p>
+                <div class="pt-2">
+                    <button type="button" onclick="closePhotosModal()" class="btn-primary px-6 py-2.5 text-sm">
+                        מעולה, מחכות לזה
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT LOGIC
+    =========================================== -->
+    <script>
+        const STORAGE_PARTICIPANTS = 'bonot_2027_participants_sharp_v1';
+        const STORAGE_WORKSHOPS = 'bonot_2027_workshops_sharp_v1';
+        const STORAGE_SETTINGS = 'bonot_2027_settings_sharp_v1';
+        const ADMIN_PASSWORD = 'admin2026';
+
+        const DEFAULT_PARTICIPANTS = [
+            {
+                id: 'demo-1',
+                name: 'ניטל מרון',
+                business: 'מתארגנות',
+                field: 'ארגון וניהול זמן',
+                email: 'meronnital@gmail.com',
+                phone: '972509950840',
+                session: 'לבחור הצלחה: מתובנה לפרקטיקה',
+                description: 'עוזרת לנשים ללמוד לעשות סדר בבית, בניירת ובזמן, וגם ליהנות מזה: בליווי אישי, בסדנאות ובקורסים.',
+                lookingFor: 'שיתופי פעולה, לקוחות חדשים',
+                focus: 'להתמקד, לפתח מוצרים ולשווק אותם, להגדיל הכנסות.',
+                links: ['https://chat.whatsapp.com/HsBrKepsiE6AB0cNE3lEtf'],
+                approved: true
+            },
+            {
+                id: 'demo-2',
+                name: 'מיכל טננבוים',
+                business: 'Say Wish',
+                field: 'תיעוד וחיזוק הקשר המשפחתי',
+                email: 'mshumla@gmail.com',
+                phone: '972544321568',
+                session: 'לבחור הצלחה: מתובנה לפרקטיקה',
+                description: 'אני מכינה מתנות ומוצרים בתחום התיעוד וחיזוק הקשר המשפחתי.',
+                lookingFor: 'שיתופי פעולה, השראה וליווי',
+                focus: 'להגדיל את כמות הלקוחות.',
+                links: ['https://www.instagram.com/michal.say.wish'],
+                approved: true
+            },
+            {
+                id: 'demo-3',
+                name: 'נועה לוי',
+                business: 'סטודיו נועה',
+                field: 'עיצוב ומיתוג',
+                email: 'noa@studio.co.il',
+                phone: '972521112233',
+                session: 'לבחור לעבוד חכם: קלוד כמכפיל כוח עסקי',
+                description: 'מלווה בעלות עסקים בבניית שפה ויזואלית חדה, אתרים ודפי נחיתה שממירים.',
+                lookingFor: 'שיתופי פעולה, לקוחות חדשים',
+                focus: 'לשלב כלי AI בתהליכי המיתוג ולפתוח קורס דיגיטלי.',
+                links: ['https://www.instagram.com'],
+                approved: true
+            },
+            {
+                id: 'demo-4',
+                name: 'תמר כהן',
+                business: 'צומחות יחד',
+                field: 'ייעוץ עסקי ופיננסי',
+                email: 'tamar@grow.co.il',
+                phone: '972543334455',
+                session: 'בוחרות בעצמאות כלכלית',
+                description: 'יועצת פיננסית לעצמאיות, עוזרת להבין מספרים, לתמחר נכון ולהגדיל רווחיות.',
+                lookingFor: 'מנטורינג, שיתופי פעולה',
+                focus: 'הגדלת קהילת הנשים בליווי קבוצתי שנתי.',
+                links: ['https://www.linkedin.com'],
+                approved: true
+            },
+            {
+                id: 'demo-5',
+                name: 'רוני אברהמי',
+                business: 'מילים שעובדות',
+                field: 'שיווק ותוכן',
+                email: 'roni@words.co.il',
+                phone: '972508887766',
+                session: 'לבחור בלינקדאין',
+                description: 'אסטרטגיית תוכן וליווי לכתיבה שיווקית בגובה העיניים בלינקדאין ובאינסטגרם.',
+                lookingFor: 'שיתופי פעולה, השראה וליווי',
+                focus: 'לפתח סדנאות כתיבה עם AI לעסקים קטנים.',
+                links: ['https://www.linkedin.com'],
+                approved: true
+            },
+            {
+                id: 'demo-6',
+                name: 'שירה דוד',
+                business: 'קפה וקהילה',
+                field: 'קהילות ואירועים',
+                email: 'shira@community.co.il',
+                phone: '972529998877',
+                session: 'לבחור עם מי לשתות כוס קפה',
+                description: 'מפיקה ומובילה מפגשי נטוורקינג וסדנאות תוכן לחברות ולארגונים.',
+                lookingFor: 'ספקיות, שיתופי פעולה',
+                focus: 'לייצר סדרת מפגשים אזוריים לבעלות עסקים.',
+                links: [],
+                approved: true
+            }
+        ];
+
+        const DEFAULT_WORKSHOPS = [
+            {
+                id: 'show-marina',
+                type: 'show',
+                title: 'מרינה ושירין',
+                subtitle: 'השחקניות קרן אור שלוין ומיכל גבריאלוב',
+                host: 'קרן אור שלוין ומיכל גבריאלוב',
+                description: 'המופע המרכזי של כנס בונות כלכלה 2027 – בוחרת בעצמי.',
+                image: '',
+                files: [],
+                link: ''
+            },
+            {
+                id: 'ws-1',
+                type: 'workshop',
+                title: 'בוחרות בעצמנו',
+                subtitle: 'על האומץ להציב מטרות והנחישות להגשים אותן',
+                host: 'הילה שניידר',
+                description: 'סדנה מעשית להצבת מטרות ובחירה מודעת בעצמנו ובדרך שלנו.',
+                image: '',
+                files: [],
+                link: ''
+            },
+            {
+                id: 'ws-2',
+                type: 'workshop',
+                title: 'לבחור בלינקדאין',
+                subtitle: 'בניית נוכחות מקצועית ויצירת קשרים עסקיים בקלות בזכות כלי AI',
+                host: 'ורד חורי',
+                description: 'כלים פרקטיים לבניית פרופיל חזק ויצירת חיבורים עסקיים בלינקדאין.',
+                image: '',
+                files: [],
+                link: ''
+            },
+            {
+                id: 'ws-3',
+                type: 'workshop',
+                title: 'בוחרות בעצמאות כלכלית',
+                subtitle: 'בחיסכון, בפנסיה ובביטוח',
+                host: 'אסתר עירוני',
+                description: 'איך לנהל את העתיד הכלכלי בביטחון ובבהירות.',
+                image: '',
+                files: [],
+                link: ''
+            },
+            {
+                id: 'ws-4',
+                type: 'workshop',
+                title: 'לבחור עם מי לשתות כוס קפה',
+                subtitle: 'יצירת הזדמנויות עסקיות דרך הרחבת מעגלי קשרים',
+                host: 'מיכל שרגיל בן סירה',
+                description: 'נטוורקינג אפקטיבי ואותנטי שמייצר חיבורים אמיתיים.',
+                image: '',
+                files: [],
+                link: ''
+            },
+            {
+                id: 'ws-5',
+                type: 'workshop',
+                title: 'לבחור להשפיע במצבי אי-ודאות',
+                subtitle: 'תרגול אזורי ההשפעה שלנו',
+                host: 'הילה פפר שיקלי',
+                description: 'התמודדות עם חוסר ודאות וחיזוק תחושת המסוגלות וההשפעה.',
+                image: '',
+                files: [],
+                link: ''
+            },
+            {
+                id: 'ws-6',
+                type: 'workshop',
+                title: 'לבחור לעבוד חכם',
+                subtitle: 'קלוד כמכפיל כוח עסקי',
+                host: 'שני סבח',
+                description: 'איך לרתום את כלי ה-AI לטובת העסק ולחסוך זמן יקר.',
+                image: '',
+                files: [],
+                link: ''
+            },
+            {
+                id: 'ws-7',
+                type: 'workshop',
+                title: 'לבחור הצלחה',
+                subtitle: 'מתובנה לפרקטיקה',
+                host: 'רות פלמון',
+                description: 'הפיכת רעיונות ותובנות לתוכנית פעולה יומיומית ומדידה.',
+                image: '',
+                files: [],
+                link: ''
+            },
+            {
+                id: 'ws-8',
+                type: 'workshop',
+                title: 'מה את בוחרת להשאיר אחרי שירדת מהבמה?',
+                subtitle: 'יצירת המשכיות להרצאה שלך באמצעות כלי לתרגול מבוסס AI',
+                host: 'עומרית אבנשטיין',
+                description: 'הפיכת תוכן מהבמה לכלים אינטראקטיביים שממשיכים לתת ערך לקהל.',
+                image: '',
+                files: [],
+                link: ''
+            }
+        ];
+
+        let participants = [];
+        let workshops = [];
+        let appSettings = { logoDataUrl: '', photosUrl: '' };
+        let currentUser = null;
+        let isAdminAuthenticated = false;
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'error' ? 'border-r-[#ef233c]' : 'border-r-[#db2777]';
+            toast.className = `pointer-events-auto bg-[#FFFFFF] border border-[#E5E7EB] border-r-4 ${borderClass} px-4 py-3 text-sm font-medium text-[#111827] fade-in`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function loadData() {
+            try {
+                const p = localStorage.getItem(STORAGE_PARTICIPANTS);
+                participants = p ? JSON.parse(p) : JSON.parse(JSON.stringify(DEFAULT_PARTICIPANTS));
+            } catch (e) {
+                participants = JSON.parse(JSON.stringify(DEFAULT_PARTICIPANTS));
+            }
+            try {
+                const w = localStorage.getItem(STORAGE_WORKSHOPS);
+                workshops = w ? JSON.parse(w) : JSON.parse(JSON.stringify(DEFAULT_WORKSHOPS));
+            } catch (e) {
+                workshops = JSON.parse(JSON.stringify(DEFAULT_WORKSHOPS));
+            }
+            try {
+                const s = localStorage.getItem(STORAGE_SETTINGS);
+                appSettings = s ? JSON.parse(s) : { logoDataUrl: '', photosUrl: '' };
+            } catch (e) {
+                appSettings = { logoDataUrl: '', photosUrl: '' };
+            }
+        }
+
+        function saveParticipants() {
+            try {
+                localStorage.setItem(STORAGE_PARTICIPANTS, JSON.stringify(participants));
+            } catch (e) {
+                showToast('שגיאה בשמירת המשתתפות בזיכרון המקומי', 'error');
+            }
+        }
+
+        function saveWorkshops() {
+            try {
+                localStorage.setItem(STORAGE_WORKSHOPS, JSON.stringify(workshops));
+            } catch (e) {
+                showToast('לא ניתן לשמור את הקובץ בזיכרון המקומי (ייתכן שהקובץ גדול מדי)', 'error');
+            }
+        }
+
+        function saveSettings() {
+            try {
+                localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(appSettings));
+                return true;
+            } catch (e) {
+                showToast('לא ניתן לשמור בזיכרון המקומי', 'error');
+                return false;
+            }
+        }
+
+        function applyLogoUI() {
+            const svg = document.getElementById('default-logo-svg');
+            const img = document.getElementById('custom-logo-img');
+            if (appSettings.logoDataUrl) {
+                img.src = appSettings.logoDataUrl;
+                img.classList.remove('hidden');
+                svg.classList.add('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                svg.classList.remove('hidden');
+            }
+        }
+
+        function normalizePhone(phone) {
+            return String(phone || '').replace(/\D/g, '').replace(/^972/, '0');
+        }
+
+        function toWhatsAppPhone(phone) {
+            const digits = String(phone || '').replace(/\D/g, '');
+            if (digits.startsWith('0')) return '972' + digits.slice(1);
+            if (digits.startsWith('972')) return digits;
+            return digits;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function updateHeaderUserArea() {
+            const box = document.getElementById('header-logged-in-box');
+            const badge = document.getElementById('header-user-badge');
+            if (!box || !badge) return;
+            if (currentUser && currentUser.name) {
+                badge.textContent = currentUser.name;
+                box.classList.remove('hidden');
+                box.classList.add('flex');
+            } else {
+                badge.textContent = '';
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }
+        }
+
+        function switchMainTab(tab) {
+            const vBoard = document.getElementById('view-board');
+            const vWs = document.getElementById('view-workshops');
+            const vAdmin = document.getElementById('view-admin');
+
+            vBoard.classList.add('hidden');
+            vWs.classList.add('hidden');
+            vAdmin.classList.add('hidden');
+
+            const deskBoard = document.getElementById('nav-tab-board-desk');
+            const deskWs = document.getElementById('nav-tab-workshops-desk');
+            const mobBoard = document.getElementById('nav-tab-board-mob');
+            const mobWs = document.getElementById('nav-tab-workshops-mob');
+
+            [deskBoard, deskWs].forEach(el => el && el.classList.remove('active'));
+            [mobBoard, mobWs].forEach(el => {
+                if (!el) return;
+                el.classList.remove('font-bold', 'text-[#111827]', 'border-[#ef233c]');
+                el.classList.add('font-medium', 'text-[#6B7280]', 'border-transparent');
+            });
+
+            if (tab === 'board') {
+                vBoard.classList.remove('hidden');
+                if (deskBoard) deskBoard.classList.add('active');
+                if (mobBoard) {
+                    mobBoard.classList.add('font-bold', 'text-[#111827]', 'border-[#ef233c]');
+                    mobBoard.classList.remove('font-medium', 'text-[#6B7280]', 'border-transparent');
+                }
+            } else if (tab === 'workshops') {
+                vWs.classList.remove('hidden');
+                if (deskWs) deskWs.classList.add('active');
+                if (mobWs) {
+                    mobWs.classList.add('font-bold', 'text-[#111827]', 'border-[#ef233c]');
+                    mobWs.classList.remove('font-medium', 'text-[#6B7280]', 'border-transparent');
+                }
+                renderWorkshopsView();
+            } else if (tab === 'admin') {
+                vAdmin.classList.remove('hidden');
+                renderAdminParticipants();
+                renderAdminWorkshops();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const phone = normalizePhone(document.getElementById('login-phone').value);
+            const found = participants.find(p =>
+                String(p.email || '').trim().toLowerCase() === email &&
+                normalizePhone(p.phone) === phone
+            );
+            if (!found) {
+                showToast('לא מצאנו התאמה לאימייל ולטלפון שהזנת. נסי שוב או היכנסי לדמו.', 'error');
+                return;
+            }
+            currentUser = found;
+            enterDirectory(true);
+            showToast(`ברוכה הבאה, ${found.name}!`);
+        }
+
+        function handleDemoLogin() {
+            const approvedList = participants.filter(p => p.approved !== false);
+            currentUser = approvedList[0] || DEFAULT_PARTICIPANTS[0];
+            enterDirectory(true);
+            showToast(`נכנסת לדמו בשם ${currentUser.name}`);
+        }
+
+        function handleBrowseAll() {
+            currentUser = null;
+            enterDirectory(false);
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            updateHeaderUserArea();
+            document.getElementById('login-card-section').classList.remove('hidden');
+            document.getElementById('directory-section').classList.add('hidden');
+            document.getElementById('matches-section').classList.add('hidden');
+        }
+
+        function enterDirectory(withMatches) {
+            updateHeaderUserArea();
+            document.getElementById('login-card-section').classList.add('hidden');
+            document.getElementById('directory-section').classList.remove('hidden');
+            populateFilterOptions();
+            if (withMatches && currentUser) {
+                document.getElementById('matches-section').classList.remove('hidden');
+                renderMatches();
+            } else {
+                document.getElementById('matches-section').classList.add('hidden');
+            }
+            renderDirectory();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function populateFilterOptions() {
+            const approved = participants.filter(p => p.approved !== false);
+            const fields = [...new Set(approved.map(p => p.field).filter(Boolean))].sort();
+            const sessions = [...new Set(approved.map(p => p.session).filter(Boolean))].sort();
+
+            const fieldSel = document.getElementById('filter-field');
+            fieldSel.innerHTML = '<option value="">כל תחומי העיסוק</option>' +
+                fields.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+
+            const sessionSel = document.getElementById('filter-session');
+            sessionSel.innerHTML = '<option value="">כל המושבים</option>' +
+                sessions.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        }
+
+        function getMatchReasons(me, other) {
+            const reasons = [];
+            const myLooking = String(me.lookingFor || '').split(',').map(s => s.trim()).filter(Boolean);
+            const otherLooking = String(other.lookingFor || '').split(',').map(s => s.trim()).filter(Boolean);
+            const sharedLooking = myLooking.filter(item => otherLooking.some(o => o.includes(item) || item.includes(o)));
+            if (sharedLooking.length > 0) {
+                reasons.push(`שתיכן מחפשות ${sharedLooking[0]}`);
+            }
+            if (me.session && other.session && me.session === other.session) {
+                reasons.push('הייתן באותו מושב');
+            }
+            if (me.focus && other.focus) {
+                const keywords = ['AI', 'סדנאות', 'מוצרים', 'לקוחות', 'הכנסות', 'קהילה', 'ליווי', 'שיווק'];
+                const sharedKw = keywords.find(kw => me.focus.includes(kw) && other.focus.includes(kw));
+                if (sharedKw) reasons.push(`שתיכן מתמקדות השנה ב${sharedKw}`);
+            }
+            return reasons;
+        }
+
+        function renderMatches() {
+            const grid = document.getElementById('matches-grid');
+            if (!currentUser) return;
+            const others = participants.filter(p => p.approved !== false && p.id !== currentUser.id);
+            const scored = others.map(p => ({ p, reasons: getMatchReasons(currentUser, p) }))
+                .filter(item => item.reasons.length > 0)
+                .sort((a, b) => b.reasons.length - a.reasons.length)
+                .slice(0, 3);
+
+            if (scored.length === 0) {
+                document.getElementById('matches-section').classList.add('hidden');
+                return;
+            }
+            grid.innerHTML = scored.map(({ p, reasons }) => buildParticipantCard(p, reasons[0])).join('');
+        }
+
+        function buildParticipantCard(p, matchBadge = '') {
+            return `
+                <article class="bg-[#FFFFFF] border border-[#E5E7EB] p-5 flex flex-col justify-between gap-4 hover:border-[#f6b6da] transition-colors">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="tag-pink px-2.5 py-0.5 text-xs">${escapeHtml(p.field || 'כללי')}</span>
+                            ${matchBadge ? `<span class="bg-[#ef233c] text-[#FFFFFF] px-2 py-0.5 text-[11px] font-semibold">${escapeHtml(matchBadge)}</span>` : ''}
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-[#111827] leading-snug">${escapeHtml(p.name)}</h3>
+                            <p class="text-xs font-medium text-[#6B7280]">${escapeHtml(p.business)}</p>
+                        </div>
+                        <p class="text-sm text-[#374151] line-clamp-2">${escapeHtml(p.description)}</p>
+                        ${p.focus ? `
+                            <div class="bg-[#FAFAFA] border-r-2 border-r-[#f6b6da] px-3 py-2 text-xs text-[#374151]">
+                                <span class="font-bold text-[#111827]">המיקוד השנה:</span> ${escapeHtml(p.focus)}
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="pt-3 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
+                        <span class="text-xs text-[#6B7280] truncate">${escapeHtml(p.lookingFor || '')}</span>
+                        <button type="button" onclick="openParticipantModal('${escapeHtml(p.id)}')" class="btn-secondary px-3 py-1.5 text-xs shrink-0">
+                            לפרטים וחיבור
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderDirectory() {
+            const search = document.getElementById('filter-search').value.trim().toLowerCase();
+            const field = document.getElementById('filter-field').value;
+            const looking = document.getElementById('filter-looking').value;
+            const session = document.getElementById('filter-session').value;
+
+            const filtered = participants.filter(p => {
+                if (p.approved === false) return false;
+                if (field && p.field !== field) return false;
+                if (session && p.session !== session) return false;
+                if (looking && !String(p.lookingFor || '').includes(looking)) return false;
+                if (search) {
+                    const hay = `${p.name} ${p.business} ${p.field} ${p.description} ${p.focus} ${p.lookingFor}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('directory-count').textContent = `${filtered.length} משתתפות`;
+            const grid = document.getElementById('directory-grid');
+            const empty = document.getElementById('directory-empty');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = filtered.map(p => buildParticipantCard(p)).join('');
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-field').value = '';
+            document.getElementById('filter-looking').value = '';
+            document.getElementById('filter-session').value = '';
+            renderDirectory();
+        }
+
+        function openParticipantModal(id) {
+            const p = participants.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('pm-field').textContent = p.field || 'כללי';
+            document.getElementById('pm-name').textContent = p.name;
+            document.getElementById('pm-business').textContent = p.business;
+            document.getElementById('pm-desc').textContent = p.description || 'אין תיאור';
+            document.getElementById('pm-looking').textContent = p.lookingFor || 'לא צוין';
+            document.getElementById('pm-focus').textContent = p.focus || 'לא צוין';
+
+            const sessionBox = document.getElementById('pm-session-box');
+            if (p.session) {
+                sessionBox.classList.remove('hidden');
+                document.getElementById('pm-session').textContent = p.session;
+            } else {
+                sessionBox.classList.add('hidden');
+            }
+
+            const linksEl = document.getElementById('pm-links');
+            const validLinks = (p.links || []).filter(Boolean);
+            linksEl.innerHTML = validLinks.map((url, idx) => `
+                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5 text-xs inline-flex items-center gap-1">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>קישור ${idx + 1}</span>
+                </a>
+            `).join('');
+
+            const msg = `היי ${p.name}, נפגשנו בכנס בונות כלכלה! ראיתי מהלוח שאת מתמקדת השנה ב${p.focus || 'עסק שלך'} ושאת מחפשת ${p.lookingFor || 'חיבורים חדשים'}. אשמח ממש להכיר ולראות איך נוכל להתחבר ✨`;
+            const waUrl = `https://wa.me/${toWhatsAppPhone(p.phone)}?text=${encodeURIComponent(msg)}`;
+            document.getElementById('pm-whatsapp-btn').href = waUrl;
+            document.getElementById('pm-email-btn').href = `mailto:${p.email || ''}`;
+
+            const modal = document.getElementById('participant-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeParticipantModal() {
+            const modal = document.getElementById('participant-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderWorkshopsView() {
+            const show = workshops.find(w => w.type === 'show');
+            const list = workshops.filter(w => w.type !== 'show');
+
+            const showContainer = document.getElementById('show-spotlight-container');
+            if (show) {
+                showContainer.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-12 border border-[#E5E7EB] bg-[#FAFAFA] pink-frame">
+                        <div class="md:col-span-5 bg-[#fdf2f8] border-b md:border-b-0 md:border-l border-[#f6b6da] min-h-[220px] flex items-center justify-center overflow-hidden">
+                            ${show.image
+                                ? `<img src="${show.image}" alt="${escapeHtml(show.title)}" class="w-full h-full object-cover">`
+                                : `<div class="p-8 text-center space-y-2">
+                                     <i data-lucide="sparkles" class="w-10 h-10 text-[#ef233c] mx-auto"></i>
+                                     <p class="text-xs font-semibold text-[#db2777]">המופע המרכזי</p>
+                                   </div>`
+                            }
+                        </div>
+                        <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-4">
+                            <span class="tag-pink inline-block px-3 py-1 text-xs self-start">המופע המרכזי</span>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827]">${escapeHtml(show.title)}</h2>
+                                <p class="text-sm font-semibold text-[#db2777] mt-1">${escapeHtml(show.subtitle)}</p>
+                            </div>
+                            <p class="text-sm text-[#374151] leading-relaxed">${escapeHtml(show.description)}</p>
+                            ${renderWorkshopFilesAndLink(show)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const wsGrid = document.getElementById('workshops-grid');
+            wsGrid.innerHTML = list.map((w, idx) => `
+                <article class="bg-[#FFFFFF] border border-[#E5E7EB] flex flex-col justify-between overflow-hidden">
+                    <div>
+                        <div class="h-44 bg-[#fdf2f8] border-b border-[#f6b6da] flex items-center justify-center overflow-hidden">
+                            ${w.image
+                                ? `<img src="${w.image}" alt="${escapeHtml(w.host)}" class="w-full h-full object-cover">`
+                                : `<div class="text-center space-y-1">
+                                     <i data-lucide="user" class="w-8 h-8 text-[#f6b6da] mx-auto"></i>
+                                     <span class="text-xs text-[#6B7280]">${escapeHtml(w.host)}</span>
+                                   </div>`
+                            }
+                        </div>
+                        <div class="p-5 space-y-3">
+                            <span class="tag-pink inline-block px-2.5 py-0.5 text-xs">סדנה 0${idx + 1}</span>
+                            <h3 class="text-lg font-bold text-[#111827] leading-snug">${escapeHtml(w.title)}</h3>
+                            <p class="text-xs font-medium text-[#db2777]">${escapeHtml(w.subtitle)}</p>
+                            <p class="text-sm text-[#374151] leading-relaxed">${escapeHtml(w.description)}</p>
+                        </div>
+                    </div>
+                    <div class="p-5 pt-3 border-t border-[#E5E7EB] space-y-3 bg-[#FAFAFA]">
+                        <div class="text-xs font-bold text-[#111827]">מנחה: ${escapeHtml(w.host)}</div>
+                        ${renderWorkshopFilesAndLink(w)}
+                    </div>
+                </article>
+            `).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderWorkshopFilesAndLink(w) {
+            const filesHtml = (w.files || []).map(f => `
+                <a href="${f.dataUrl}" download="${escapeHtml(f.name)}" class="btn-ghost px-2.5 py-1.5 text-xs inline-flex items-center gap-1">
+                    <i data-lucide="file-down" class="w-3.5 h-3.5 text-[#ef233c]"></i>
+                    <span class="truncate max-w-[160px]">${escapeHtml(f.name)}</span>
+                </a>
+            `).join('');
+            const linkHtml = w.link ? `
+                <a href="${escapeHtml(w.link)}" target="_blank" rel="noopener noreferrer" class="btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>קישור לחומרים</span>
+                </a>
+            ` : '';
+            if (!filesHtml && !linkHtml) return '';
+            return `<div class="flex flex-wrap gap-2">${linkHtml}${filesHtml}</div>`;
+        }
+
+        function openConferencePhotos() {
+            if (appSettings.photosUrl && appSettings.photosUrl.trim() !== '') {
+                window.open(appSettings.photosUrl.trim(), '_blank', 'noopener,noreferrer');
+            } else {
+                const m = document.getElementById('photos-modal');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        function closePhotosModal() {
+            const m = document.getElementById('photos-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function openAdminPasswordModal() {
+            if (isAdminAuthenticated) {
+                switchMainTab('admin');
+                return;
+            }
+            const m = document.getElementById('admin-pass-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            document.getElementById('admin-pass-input').value = '';
+        }
+
+        function closeAdminPasswordModal() {
+            const m = document.getElementById('admin-pass-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const pass = document.getElementById('admin-pass-input').value;
+            if (pass === ADMIN_PASSWORD) {
+                isAdminAuthenticated = true;
+                closeAdminPasswordModal();
+                switchMainTab('admin');
+                showToast('נכנסת למצב עורכת');
+            } else {
+                showToast('סיסמה שגויה', 'error');
+            }
+        }
+
+        function switchAdminSubTab(sub) {
+            const pPanel = document.getElementById('admin-participants-panel');
+            const wPanel = document.getElementById('admin-workshops-panel');
+            const sPanel = document.getElementById('admin-settings-panel');
+            const pBtn = document.getElementById('admin-subtab-participants');
+            const wBtn = document.getElementById('admin-subtab-workshops');
+            const sBtn = document.getElementById('admin-subtab-settings');
+
+            pPanel.classList.add('hidden');
+            wPanel.classList.add('hidden');
+            sPanel.classList.add('hidden');
+            pBtn.classList.remove('active');
+            wBtn.classList.remove('active');
+            sBtn.classList.remove('active');
+
+            if (sub === 'participants') {
+                pPanel.classList.remove('hidden');
+                pBtn.classList.add('active');
+            } else if (sub === 'workshops') {
+                wPanel.classList.remove('hidden');
+                wBtn.classList.add('active');
+                renderAdminWorkshops();
+            } else if (sub === 'settings') {
+                sPanel.classList.remove('hidden');
+                sBtn.classList.add('active');
+                document.getElementById('admin-photos-url-input').value = appSettings.photosUrl || '';
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderAdminParticipants() {
+            const tbody = document.getElementById('admin-participants-tbody');
+            tbody.innerHTML = participants.map(p => `
+                <tr class="hover:bg-[#FAFAFA]">
+                    <td class="p-3 font-semibold text-[#111827]">${escapeHtml(p.name)}</td>
+                    <td class="p-3">${escapeHtml(p.business)}</td>
+                    <td class="p-3">${escapeHtml(p.field)}</td>
+                    <td class="p-3 text-xs" dir="ltr">${escapeHtml(p.email)}</td>
+                    <td class="p-3">
+                        <button type="button" onclick="toggleParticipantApproval('${escapeHtml(p.id)}')" class="px-2.5 py-1 text-xs font-semibold border ${p.approved !== false ? 'bg-[#fdf2f8] text-[#db2777] border-[#f6b6da]' : 'bg-[#FAFAFA] text-[#6B7280] border-[#E5E7EB]'}">
+                            ${p.approved !== false ? 'מוצגת בלוח' : 'מוסתרת'}
+                        </button>
+                    </td>
+                    <td class="p-3">
+                        <button type="button" onclick="deleteParticipant('${escapeHtml(p.id)}')" class="text-xs text-[#ef233c] hover:underline font-medium">
+                            מחיקה
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleAddParticipant(event) {
+            event.preventDefault();
+            const newP = {
+                id: 'p-' + Date.now(),
+                name: document.getElementById('new-p-name').value.trim(),
+                business: document.getElementById('new-p-business').value.trim(),
+                field: document.getElementById('new-p-field').value.trim(),
+                email: document.getElementById('new-p-email').value.trim(),
+                phone: document.getElementById('new-p-phone').value.trim(),
+                lookingFor: document.getElementById('new-p-looking').value.trim(),
+                focus: document.getElementById('new-p-focus').value.trim(),
+                description: '',
+                session: '',
+                links: [],
+                approved: true
+            };
+            participants.unshift(newP);
+            saveParticipants();
+            renderAdminParticipants();
+            event.target.reset();
+            showToast('המשתתפת נוספה בהצלחה!');
+        }
+
+        function toggleParticipantApproval(id) {
+            const p = participants.find(x => x.id === id);
+            if (!p) return;
+            p.approved = p.approved === false ? true : false;
+            saveParticipants();
+            renderAdminParticipants();
+            showToast('הסטטוס עודכן');
+        }
+
+        function deleteParticipant(id) {
+            participants = participants.filter(x => x.id !== id);
+            saveParticipants();
+            renderAdminParticipants();
+            showToast('המשתתפת הוסרה מהלוח');
+        }
+
+        function handleExcelImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+                    const imported = rows.map((r, i) => ({
+                        id: 'imp-' + Date.now() + '-' + i,
+                        name: r['שם'] || r['שם מלא'] || '',
+                        business: r['שם העסק'] || '',
+                        field: r['תחום עיסוק'] || '',
+                        email: r['אימייל'] || r['מייל'] || '',
+                        phone: String(r['טלפון'] || ''),
+                        session: r['מושב'] || '',
+                        description: r['במה אני עוסקת'] || r['תיאור העיסוק'] || '',
+                        lookingFor: r['מה אני מחפשת'] || '',
+                        focus: r['בחירה עסקית'] || r['במה אני רוצה להתמקד השנה'] || '',
+                        links: [r['קישור לפרופיל'], r['קישור חברתי 2'], r['קישור חברתי 3']].filter(Boolean),
+                        approved: String(r['אישור לוח חיבורים'] || 'כן').trim() !== 'לא'
+                    })).filter(p => p.name);
+
+                    if (imported.length === 0) {
+                        showToast('לא נמצאו שורות תקינות בקובץ', 'error');
+                        return;
+                    }
+                    participants = imported;
+                    saveParticipants();
+                    renderAdminParticipants();
+                    showToast(`יובאו בהצלחה ${imported.length} משתתפות!`);
+                } catch (err) {
+                    showToast('שגיאה בקריאת הקובץ', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function exportParticipantsCSV() {
+            const headers = ['שם', 'שם העסק', 'תחום עיסוק', 'אימייל', 'טלפון', 'מושב', 'מה אני מחפשת', 'בחירה עסקית', 'אישור לוח חיבורים'];
+            const csvRows = [headers.join(',')];
+            participants.forEach(p => {
+                const row = [p.name, p.business, p.field, p.email, p.phone, p.session, p.lookingFor, p.focus, p.approved !== false ? 'כן' : 'לא']
+                    .map(v => `"${String(v || '').replace(/"/g, '""')}"`);
+                csvRows.push(row.join(','));
+            });
+            const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bonot-participants.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function renderAdminWorkshops() {
+            const container = document.getElementById('admin-workshops-list');
+            container.innerHTML = workshops.map(w => `
+                <div class="bg-[#FFFFFF] border border-[#E5E7EB] p-5 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="tag-pink px-2 py-0.5 text-[11px]">${w.type === 'show' ? 'המופע המרכזי' : 'סדנה'}</span>
+                            <h4 class="text-base font-bold text-[#111827] mt-1">${escapeHtml(w.title)}</h4>
+                            <p class="text-xs text-[#6B7280]">${escapeHtml(w.host)}</p>
+                        </div>
+                        ${w.image ? `<img src="${w.image}" alt="" class="w-12 h-12 object-cover border border-[#f6b6da]">` : ''}
+                    </div>
+                    <div class="space-y-2">
+                        <input type="url" value="${escapeHtml(w.link || '')}" placeholder="קישור חיצוני לחומרים (אופציונלי)" dir="ltr"
+                            onchange="updateWorkshopLink('${w.id}', this.value)"
+                            class="bonot-input w-full px-3 py-2 text-xs text-right">
+                        <div class="flex flex-wrap gap-2">
+                            <label class="btn-secondary px-3 py-1.5 text-xs cursor-pointer inline-flex items-center gap-1">
+                                <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                                <span>העלאת תמונה</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="uploadWorkshopImage(event, '${w.id}')">
+                            </label>
+                            <label class="btn-ghost px-3 py-1.5 text-xs cursor-pointer inline-flex items-center gap-1">
+                                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
+                                <span>הוספת קובץ חומרים</span>
+                                <input type="file" class="hidden" onchange="uploadWorkshopFile(event, '${w.id}')">
+                            </label>
+                        </div>
+                    </div>
+                    ${(w.files || []).length > 0 ? `
+                        <div class="text-xs space-y-1 pt-2 border-t border-[#E5E7EB]">
+                            ${w.files.map((f, idx) => `
+                                <div class="flex items-center justify-between gap-2 bg-[#FAFAFA] px-2.5 py-1.5 border border-[#E5E7EB]">
+                                    <span class="truncate">${escapeHtml(f.name)}</span>
+                                    <button type="button" onclick="removeWorkshopFile('${w.id}', ${idx})" class="text-[#ef233c] hover:underline shrink-0">הסרה</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateWorkshopLink(id, link) {
+            const w = workshops.find(x => x.id === id);
+            if (!w) return;
+            w.link = link.trim();
+            saveWorkshops();
+            showToast('הקישור עודכן');
+        }
+
+        function uploadWorkshopImage(event, id) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const w = workshops.find(x => x.id === id);
+                if (!w) return;
+                w.image = e.target.result;
+                saveWorkshops();
+                renderAdminWorkshops();
+                showToast('התמונה עודכנה בהצלחה!');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function uploadWorkshopFile(event, id) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const w = workshops.find(x => x.id === id);
+                if (!w) return;
+                if (!w.files) w.files = [];
+                w.files.push({ name: file.name, dataUrl: e.target.result });
+                saveWorkshops();
+                renderAdminWorkshops();
+                showToast('הקובץ נוסף בהצלחה!');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removeWorkshopFile(id, idx) {
+            const w = workshops.find(x => x.id === id);
+            if (!w || !w.files) return;
+            w.files.splice(idx, 1);
+            saveWorkshops();
+            renderAdminWorkshops();
+            showToast('הקובץ הוסר');
+        }
+
+        function saveConferencePhotosUrl() {
+            appSettings.photosUrl = document.getElementById('admin-photos-url-input').value.trim();
+            if (saveSettings()) {
+                showToast('קישור הצילומים מהכנס נשמר בהצלחה!');
+            }
+        }
+
+        function resetCustomLogo() {
+            appSettings.logoDataUrl = '';
+            saveSettings();
+            applyLogoUI();
+            showToast('הלוגו הוחזר לברירת המחדל');
+        }
+
+        document.getElementById('admin-logo-upload').addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                appSettings.logoDataUrl = e.target.result;
+                if (saveSettings()) {
+                    applyLogoUI();
+                    showToast('לוגו הקהילה עודכן בהצלחה!');
+                }
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        });
+
+        window.onload = function () {
+            loadData();
+            applyLogoUI();
+            updateHeaderUserArea();
+            renderWorkshopsView();
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        };
+    </script>
+</body>
+</html>
